@@ -1,0 +1,29 @@
+require('dotenv').config();
+const express = require('express');
+const swaggerUi = require('swagger-ui-express');
+const swaggerFile = require('../swagger-output.json');
+const app = express();
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const PORT = process.env.PORT || 3000;
+const roomRoutes = require('./routes/room.route');
+const userRoutes = require('./routes/user.routes');
+
+app.use(bodyParser.json());
+app.use(cors());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile));
+
+app.use('/rooms', roomRoutes);
+app.use('/users', userRoutes);
+
+app.get('/', (req, res) => {
+  res.send('Welcome to the Room Booking API');
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+  console.log(`API Docs: http://localhost:${PORT}/api-docs`);
+});
